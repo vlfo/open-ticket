@@ -11,6 +11,7 @@ function isMigrationAllowedFromFlag() {
 function getRawLastVersion() {
     const isDevDatabase = process.argv.includes("--dev-database") || process.argv.includes("-dd")
     const globalDatabaseLocation = path.join(process.cwd(), (isDevDatabase) ? "./devdatabase/global.json" : "./database/global.json")
+    if (!fs.existsSync(globalDatabaseLocation)) return null
     const rawData: api.ODJsonDatabaseStructure = JSON.parse(fs.readFileSync(globalDatabaseLocation).toString())
     const lastVersion = rawData.find((d) => d.category === "opendiscord:last-version" && d.key === "opendiscord:version")?.value ?? null
     return lastVersion as string|null
