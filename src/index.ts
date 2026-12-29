@@ -336,7 +336,17 @@ const main = async () => {
             //check if all servers are valid
             const botServers = await client.getGuilds()
             const generalConfig = opendiscord.configs.get("opendiscord:general")
-            const serverId = generalConfig.data.serverId ? generalConfig.data.serverId : ""
+            let serverId = generalConfig.data.serverId ? generalConfig.data.serverId : ""
+
+            //allow overriding the server id from the environment
+            const envServerId = opendiscord.env.getVariable("SERVER_ID")
+            if (envServerId) serverId = envServerId
+
+            //when the bot is only in one server, use that server when the configured one doesn't match
+            if (!botServers.find((g) => g.id === serverId) && botServers.length === 1) {
+                serverId = botServers[0].id
+                opendiscord.log(`Using the only server the bot is in: ${serverId}`, "warning")
+            }
             if (!serverId) throw new api.ODSystemError("Server Id Missing!")
 
             const mainServer = botServers.find((g) => g.id === serverId)
